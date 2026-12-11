@@ -1,0 +1,22 @@
+name: Auto News
+on:
+  schedule:
+    - cron: "7 2 * * *"   # সকাল ৮:০৭
+    - cron: "7 7 * * *"   # দুপুর ১:০৭
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [test, morning, afternoon]
+        default: test
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python news.py "${{ inputs.mode || (github.event.schedule == '7 7 * * *' && 'afternoon' || 'morning') }}"
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
